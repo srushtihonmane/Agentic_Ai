@@ -4,7 +4,7 @@
 
 > Built solo for the Agentic AI LS'26 Week-4 capstone. Runs entirely on free tiers: Groq for LLMs, local ONNX MiniLM for embeddings.
 
-![Command centre — chat + live agent stream](docs/screenshots/chat_kit.png)
+![The command centre — KPIs, status board, and all tracked applications](docs/screenshots/board.png)
 
 ---
 
@@ -39,6 +39,8 @@ Of the four taught patterns — Supervisor, Pipeline, Parallel + Aggregator, Hie
 2. **Parallel + Aggregator** — the flagship "application kit" flow. The router's conditional edge returns a **list** of three node names, so LangGraph runs Resume Analyst, Outreach, and Interview Prep **concurrently in one superstep**, then joins them in an **LLM-free aggregator** that composes the kit, writes it to disk, and records artifacts.
    *Why not the Send API?* `Send` exists for *dynamic* fan-out — N tasks decided at runtime with private per-task state. Our branch set is static (always these three specialists), and a conditional edge returning a list is the documented mechanism for exactly that. Knowing which tool **not** to use is part of orchestration design.
 3. **Tool-calling (ReAct) loop** — the Tracker agent binds five CRUD tools and loops `agent → tools → agent` until it has done everything the user asked ("mark arcadia applied **and** show my stats" chains two calls).
+
+![Live agent stream: supervisor routes to full_kit, JD parser done, specialists fanning out](docs/screenshots/agents_parallel.png)
 
 Join-correctness detail: each parallel branch writes **its own distinct state key** (`resume_report` / `outreach_drafts` / `interview_notes`) so the concurrent superstep never double-writes a channel, and all three branches are single-shot nodes, so they finish in the same superstep and the aggregator is scheduled exactly once with merged state.
 
@@ -171,7 +173,7 @@ python -m src.smoke --chat "what's due this week?"
 python -m src.smoke --rag "python sql projects"
 ```
 
-![Applications board](docs/screenshots/board.png)
+![A finished application kit rendered in the chat](docs/screenshots/chat_kit.png)
 
 ## 8. Repo map
 
