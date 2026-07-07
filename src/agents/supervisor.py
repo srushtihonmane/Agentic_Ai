@@ -6,6 +6,7 @@ The LLM only *classifies*; resolving "arcadia" to a tracked application row
 is deterministic Python against SQLite — no tokens spent on lookups.
 """
 import json
+import re
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
@@ -30,6 +31,7 @@ Also report:
 Examples:
 "track this: <long posting text>" -> jd_parser, has_jd_text=true
 "prepare the full kit for arcadia" -> full_kit, job_hint="arcadia"
+"track this and prepare the full application kit: <posting>" -> full_kit, has_jd_text=true
 "here's the JD, get me fully ready for it: <posting>" -> full_kit, has_jd_text=true
 "how well does my resume fit the nimbuspay internship?" -> resume_analyst, job_hint="nimbuspay"
 "draft a referral message for the zenith role" -> outreach, job_hint="zenith"
@@ -69,6 +71,14 @@ def supervisor_node(state: dict) -> dict:
         "",
     )
     decision = decide_route(latest, prev_ai)
+
+    # Deterministic guard: "track this AND prep the kit" must never lose its
+    # kit half to a routing miss — the flagship flow deserves a belt on top
+    # of the few-shot suspenders.
+    if decision.route == "jd_parser" and re.search(
+        r"\b(full kit|application kit|the kit|fully ready|prepare everything|full prep)\b", latest, re.IGNORECASE
+    ):
+        decision.route = "full_kit"
 
     job, app_id = (None, None)
     if decision.job_hint and not decision.has_jd_text:

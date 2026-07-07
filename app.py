@@ -7,6 +7,7 @@ route and the kit specialists fan out in parallel.
 
 Run:  streamlit run app.py
 """
+import json
 import uuid
 
 import pandas as pd
@@ -77,7 +78,7 @@ def kpi_row():
     by = stats["by_status"]
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Tracked applications", stats["total"])
-    c2.metric("Active interviews", by.get("interview", 0) + by.get("oa", 0))
+    c2.metric("In process (OA + interview)", by.get("interview", 0) + by.get("oa", 0))
     c3.metric("Offers", by.get("offer", 0))
     c4.metric("Deadlines ≤ 7 days", len(stats["due_soon"]))
 
@@ -176,9 +177,7 @@ with tab_board:
             left, right = st.columns([2, 1])
             with left:
                 if row.get("jd_json"):
-                    import json as _json
-
-                    posting = _json.loads(row["jd_json"])
+                    posting = json.loads(row["jd_json"])
                     st.markdown(f"**Summary:** {posting.get('summary', '—')}")
                     st.markdown("**Must-have:** " + (", ".join(posting.get("must_have_skills", [])) or "—"))
                     st.markdown("**ATS keywords:** " + (", ".join(posting.get("ats_keywords", [])) or "—"))

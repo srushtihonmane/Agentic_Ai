@@ -43,7 +43,8 @@ def jd_parser_node(state: dict) -> dict:
     rag.index_job(app_id, posting.company, posting.role, condensed[:1200])
 
     out = {"job": posting.model_dump(), "application_id": app_id}
-    if state.get("mode") == "single" and state.get("route") == "jd_parser":
+    forwards = state.get("mode") == "kit" or state.get("route") in ("resume_analyst", "outreach", "interview_prep")
+    if not forwards:
         # Terminal in this mode -> confirm to the user. In kit/forwarding mode the
         # parser stays silent and downstream agents speak.
         verb = "Tracked new application" if created else "Refreshed existing application"

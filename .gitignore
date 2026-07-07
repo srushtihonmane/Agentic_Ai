@@ -22,3 +22,6 @@ outputs/*
 .idea/
 Thumbs.db
 .DS_Store
+
+# local tooling
+.claude/
